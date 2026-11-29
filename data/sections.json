@@ -99,7 +99,7 @@
       "rings": {
         "1": { "en": "Non-English monolingual", "fr": "Monolingue, pas en anglais" },
         "2": { "en": "Learned English", "fr": "Anglais appris" },
-        "3": { "en": "English", "fr": "Anglais langue maternelle" }
+        "3": { "en": "Native English", "fr": "Anglais langue maternelle" }
       }
     },
     {
