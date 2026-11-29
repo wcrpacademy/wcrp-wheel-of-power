@@ -80,6 +80,7 @@ function doPost(e) {
     if (data.type === 'pin') return json(pinError(data.pin) || { ok: true });
     if (data.type === 'export') return json(pinError(data.pin) || exportCsv(data));
     if (data.type === 'delete') return json(pinError(data.pin) || withLock(function () { return deleteByCode(data); }));
+    if (data.type === 'clear') return json(pinError(data.pin) || withLock(function () { return clearSession(data); }));
     return json({ ok: false, error: 'unknown_type' });
   } catch (err) {
     return json({ ok: false, error: 'server_error' });
@@ -162,11 +163,26 @@ function deleteByCode(d) {
   return { ok: true, deleted: deleted };
 }
 
+/**
+ * Deletes every Responses and Joins row of one session (other sessions stay). `confirm` must be the
+ * session code typed again, exactly, so a slip on the organiser page can't clear the wrong session.
+ * ASSUMPTION (Ken to confirm): clears one session, not the whole Sheet.
+ */
+function clearSession(d) {
+  if (!validSession(d.session)) return { ok: false, error: 'bad_session' };
+  if (d.confirm !== d.session) return { ok: false, error: 'bad_confirm' };
+  const deleted = deleteMatching(sh(RESPONSES), d.session);
+  const joins = deleteMatching(sh(JOINS), d.session);
+  clearSummary(d.session);
+  return { ok: true, deleted: deleted, joins: joins };
+}
+
+/** Deletes this session's rows; with a code, only the rows whose pid ends with it. Returns the count. */
 function deleteMatching(sheet, session, code) {
   const data = rows(sheet);
   let n = 0;
   for (let i = data.length - 1; i >= 0; i--) { // bottom up, so the row numbers above stay right
-    if (String(data[i][COL_SESSION]) === session && codeOf(data[i][COL_PID]) === code) {
+    if (String(data[i][COL_SESSION]) === session && (code === undefined || codeOf(data[i][COL_PID]) === code)) {
       sheet.deleteRow(i + 2);
       n++;
     }

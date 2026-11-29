@@ -1,6 +1,6 @@
-// Organiser page (/admin): PIN, session, CSV export, delete by code, reset this phone, report.
+// Organiser page (/admin): PIN, session, CSV export, delete by code, reset this phone, report, clear session.
 // The PIN is checked by the Apps Script (its hash lives in Script properties, never in this public site), and
-// again on every export and delete. After 10 wrong PINs the Apps Script refuses PIN calls for 10 minutes.
+// again on every export, delete and clear. After 10 wrong PINs the Apps Script refuses PIN calls for 10 minutes.
 import { SECTION_KEYS, BAND_LABELS, summarise, ringToPct } from './scoring.js';
 import { endpointUrl, postJson, fetchSummary } from './endpoint.js';
 import { viewSession, setViewSession, cleanSession } from './session.js';
@@ -82,6 +82,7 @@ async function openPanel() {
 
 function renderSession() {
   $('#session-code').textContent = session;
+  document.querySelectorAll('[data-session-code]').forEach((n) => { n.textContent = session; });
   $('#session-input').value = session;
   const base = cfg.publicUrl ? `https://${cfg.publicUrl}/` : new URL('./', location.href).href;
   const link = `${base}?session=${encodeURIComponent(session)}`;
@@ -178,6 +179,41 @@ $('#delete-form').addEventListener('submit', (e) => {
       status.textContent = err.message;
     }
   });
+});
+
+// ---------- Clear this session (type the session code to confirm, like deleting a GitHub repo) ----------
+const clearDlg = $('#clear-dialog');
+const clearInput = $('#clear-confirm');
+const clearOk = $('#clear-ok');
+
+$('#clear-btn').addEventListener('click', () => {
+  clearInput.value = '';
+  clearOk.disabled = true;
+  clearDlg.showModal();
+  clearInput.focus();
+});
+clearInput.addEventListener('input', () => { clearOk.disabled = clearInput.value !== session; });
+$('#clear-cancel').addEventListener('click', () => clearDlg.close());
+$('#clear-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (clearInput.value !== session) return;
+  const target = session; // the session can't change under us while the request runs
+  clearDlg.close();
+  const status = $('#clear-status');
+  status.textContent = 'Clearing…';
+  try {
+    const url = endpointUrl(cfg);
+    if (!url) throw new Error('No endpoint set in config.js.');
+    const reply = await postJson(url, { type: 'clear', session: target, confirm: target, pin });
+    if (!reply || reply.ok !== true) throw new Error(reply && ['pin', 'locked', 'no_pin_set'].includes(reply.error) ? pinMessage(reply) : 'Clearing failed. Nothing was deleted.');
+    const n = reply.deleted;
+    status.textContent = `Session ${target} cleared: ${n} ${n === 1 ? 'answer' : 'answers'} deleted.`;
+    $('#report').hidden = true;
+    refreshCounts();
+  } catch (err) {
+    status.textContent = err.message;
+  }
+  $('#clear-btn').focus();
 });
 
 // ---------- Reset this phone ----------

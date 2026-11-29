@@ -46,7 +46,7 @@ Aggregates only, never a pid or a row:
 
 - `pcts`: the banded people's %, sorted low to high, rounded to 2 decimals (the dots on the band strip).
 - `sections` is `null` until `submitted >= 5`.
-- Cached for 5 seconds per session; every join, submit and delete clears that session's cache.
+- Cached for 5 seconds per session; every join, submit, delete and clear clears that session's cache.
 - **ASSUMPTION (Ken to confirm):** a section's `mean` is also `null` while fewer than 5 people answered that section, so a section answered by 1–4 people never shows on /live or in Deep analytics.
 
 ## POST `{ type: "newsletter", first_name, last_name, email, country, language, affiliation, roles[], topics[], consent: true, website }`
@@ -55,7 +55,7 @@ The newsletter sign-up (same as the values card sort). Forwarded to MailerLite (
 
 ## POST `{ type: "pin", pin }`
 
-Checks the organiser PIN: `{ ok: true }`, or `error` `pin` (wrong), `locked` (10 wrong PINs: every PIN call is refused for 10 minutes after the last wrong one) or `no_pin_set` (no `ADMIN_PIN_HASH` Script property). Export and delete run the same check first.
+Checks the organiser PIN: `{ ok: true }`, or `error` `pin` (wrong), `locked` (10 wrong PINs: every PIN call is refused for 10 minutes after the last wrong one) or `no_pin_set` (no `ADMIN_PIN_HASH` Script property). Export, delete and clear run the same check first.
 
 ## POST `{ type: "export", session, pin }`
 
@@ -64,6 +64,10 @@ Returns `{ ok: true, csv }`: header `session,lang,<12 section keys>,n,points,pct
 ## POST `{ type: "delete", session, code, pin }`
 
 Deletes the Responses and Joins rows whose pid ends with the 6-character withdrawal `code` (the last 6 hex characters of the pid, case-insensitive). Reply `{ ok: true, deleted: <number of rows> }`.
+
+## POST `{ type: "clear", session, confirm, pin }`
+
+Deletes **every** Responses and Joins row of `session`; other sessions stay. `confirm` must equal `session` exactly (the organiser types the session code again, like deleting a GitHub repo), otherwise `error: "bad_confirm"` and nothing is deleted. Reply `{ ok: true, deleted: <Responses rows>, joins: <Joins rows> }`. Clears that session's summary cache, so /live drops to zero at once. **ASSUMPTION (Ken to confirm):** one session, not the whole Sheet.
 
 ## Organiser PIN (changed from EXECUTION_PLAN.md §4–5)
 

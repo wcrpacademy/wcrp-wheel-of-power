@@ -126,6 +126,31 @@ test('/admin: no PIN hash in the public site; export and delete need the PIN its
   expect(del.ok).toBe(false);
 });
 
+test('/admin: clear this session only after typing the session code', async ({ page, request }) => {
+  await seedDoc(request);
+  await page.goto('/admin');
+  await page.fill('#pin', '1234');
+  await page.getByRole('button', { name: 'Open' }).click();
+  await expect(page.locator('#stat-submitted')).toHaveText('10');
+
+  await page.getByRole('button', { name: 'Clear this session’s data' }).click();
+  const ok = page.locator('#clear-ok');
+  await expect(page.locator('#clear-confirm')).toBeFocused();
+  await expect(ok).toBeDisabled();
+  await page.fill('#clear-confirm', 'ws1'); // case matters
+  await expect(ok).toBeDisabled();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  expect((await sheet(request)).responses).toHaveLength(10);
+
+  await page.getByRole('button', { name: 'Clear this session’s data' }).click();
+  await expect(page.locator('#clear-confirm')).toHaveValue(''); // starts empty every time
+  await page.fill('#clear-confirm', 'WS1');
+  await ok.click();
+  await expect(page.locator('#clear-status')).toHaveText('Session WS1 cleared: 10 answers deleted.');
+  await expect(page.locator('#stat-submitted')).toHaveText('0');
+  expect((await sheet(request)).responses).toHaveLength(0);
+});
+
 test('/admin: reset this phone clears the draft', async ({ page }) => {
   await start(page);
   await page.locator('#q-options input[value="2"]').check({ force: true });

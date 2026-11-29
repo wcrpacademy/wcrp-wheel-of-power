@@ -129,6 +129,23 @@ test('delete by withdrawal code removes that person from both tabs', () => {
   assert.equal(gas.post({ type: 'delete', session: S, code: 'XYZ', pin: PIN }).ok, false);
 });
 
+test('clear deletes one whole session, only with the PIN and the session code typed again', () => {
+  seedDoc();
+  gas.post({ type: 'submit', session: 'OTHER', pid: pid(90), lang: 'en', consent: true, answers: obj(Array(12).fill(2)) });
+  gas.post({ type: 'join', session: S, pid: pid(91) }); // joined, never finished
+  assert.equal(gas.get({ type: 'summary', session: S }).submitted, 10); // warm the cache
+  assert.deepEqual(gas.post({ type: 'clear', session: S, confirm: S, pin: 'wrong1' }), { ok: false, error: 'pin' });
+  assert.deepEqual(gas.post({ type: 'clear', session: S, pin: PIN }), { ok: false, error: 'bad_confirm' });
+  assert.deepEqual(gas.post({ type: 'clear', session: S, confirm: 'ws1', pin: PIN }), { ok: false, error: 'bad_confirm' });
+  assert.equal(gas.table('Responses').length, 11);
+  assert.deepEqual(gas.post({ type: 'clear', session: S, confirm: S, pin: PIN }), { ok: true, deleted: 10, joins: 11 });
+  assert.deepEqual(gas.table('Responses').map((r) => r.session), ['OTHER']);
+  assert.deepEqual(gas.table('Joins').map((r) => r.session), ['OTHER']);
+  const s = gas.get({ type: 'summary', session: S });
+  assert.equal(s.submitted, 0);
+  assert.equal(s.joined, 0);
+});
+
 test('the summary cache is cleared by every write', () => {
   for (let i = 1; i <= 5; i++) submit(pid(i), Array(12).fill(2));
   assert.equal(gas.get({ type: 'summary', session: S }).submitted, 5);

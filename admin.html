@@ -107,6 +107,13 @@
           <p class="hint">Report the per-section results first; the overall % is a summary only. The wheel is a reflection tool, not a validated instrument.</p>
         </div>
       </section>
+
+      <section class="card danger-zone" aria-labelledby="h-danger">
+        <h2 id="h-danger">Danger zone</h2>
+        <p>Clear every answer and join for session <strong data-session-code></strong> from the Sheet, for example after a test run. Other sessions stay. Download the CSV first if you need it: this can’t be undone.</p>
+        <div class="action-row"><button type="button" class="btn btn--danger" id="clear-btn">Clear this session’s data</button></div>
+        <p class="status" id="clear-status" role="status"></p>
+      </section>
     </div>
   </main>
 
@@ -116,6 +123,21 @@
       <button type="button" class="btn btn--ghost" id="confirm-cancel">Cancel</button>
       <button type="button" class="btn btn--danger" id="confirm-ok">Yes</button>
     </div>
+  </dialog>
+
+  <dialog class="dialog" id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-text">
+    <form id="clear-form" novalidate>
+      <h2 id="clear-title">Clear session <span data-session-code></span>?</h2>
+      <p id="clear-text">This permanently deletes every answer and join for session <strong data-session-code></strong> from the Sheet, and /live drops to zero. It can’t be undone.</p>
+      <label class="field">
+        <span class="field__label">To confirm, type <strong data-session-code></strong></span>
+        <input type="text" id="clear-confirm" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" id="clear-cancel">Cancel</button>
+        <button type="submit" class="btn btn--danger" id="clear-ok" disabled>Clear session data</button>
+      </div>
+    </form>
   </dialog>
 </body>
 </html>
