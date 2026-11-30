@@ -48,7 +48,66 @@ $('#pin-form').addEventListener('submit', async (e) => {
   err.hidden = true;
   $('#pin-form').hidden = true;
   $('#panel').hidden = false;
+  startIdleWatch();
   await openPanel();
+});
+
+// ---------- Log out (button, or after adminIdleSeconds without activity) ----------
+// Logging out reloads the page, so the PIN, the report and every number on screen are gone.
+const LOGOUT_KEY = 'wheel-admin-logout';
+const IDLE_S = cfg.adminIdleSeconds === 0 ? 0 : Math.max(30, Number(cfg.adminIdleSeconds) || 60);
+const WARN_S = 20; // WCAG 2.2.1: a warning with "Stay logged in" before the time runs out
+let lastActive = Date.now();
+
+if (IDLE_S) $('#idle-seconds').textContent = IDLE_S;
+else $('#idle-hint').hidden = true;
+{
+  let reason = null;
+  try {
+    reason = sessionStorage.getItem(LOGOUT_KEY);
+    sessionStorage.removeItem(LOGOUT_KEY);
+  } catch { /* storage blocked: no note */ }
+  if (reason) {
+    $('#logout-note').textContent = reason === 'idle' ? `You were logged out after ${IDLE_S} seconds without activity.` : 'You’re logged out.';
+    $('#logout-note').hidden = false;
+  }
+}
+
+function logout(reason) {
+  pin = '';
+  try { sessionStorage.setItem(LOGOUT_KEY, reason); } catch { /* the note is optional */ }
+  location.replace(location.pathname);
+}
+
+function startIdleWatch() {
+  $('#logout-btn').hidden = false;
+  if (!IDLE_S) return;
+  lastActive = Date.now();
+  const mark = () => { lastActive = Date.now(); };
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'scroll', 'input'].forEach((t) =>
+    document.addEventListener(t, mark, { capture: true, passive: true }));
+  setInterval(checkIdle, 1000);
+}
+
+/** Checked every second against the clock, so a phone that slept past the limit logs out on waking. */
+function checkIdle() {
+  const idle = (Date.now() - lastActive) / 1000;
+  const dlg = $('#idle-dialog');
+  if (idle >= IDLE_S) {
+    logout('idle');
+    return;
+  }
+  if (idle >= IDLE_S - WARN_S) {
+    $('#idle-left').textContent = Math.ceil(IDLE_S - idle);
+    if (!dlg.open) dlg.showModal();
+  } else if (dlg.open) dlg.close();
+}
+
+$('#logout-btn').addEventListener('click', () => logout('manual'));
+$('#idle-logout').addEventListener('click', () => logout('manual'));
+$('#idle-stay').addEventListener('click', () => {
+  lastActive = Date.now();
+  $('#idle-dialog').close();
 });
 
 /** Error text for a refused PIN call. */

@@ -151,6 +151,36 @@ test('/admin: clear this session only after typing the session code', async ({ p
   expect((await sheet(request)).responses).toHaveLength(0);
 });
 
+test('/admin: log out button, and an idle logout with a warning first', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/admin');
+  await expect(page.locator('#logout-btn')).toBeHidden();
+  await page.fill('#pin', '1234');
+  await page.getByRole('button', { name: 'Open' }).click();
+  await expect(page.locator('#panel')).toBeVisible();
+
+  // 40 s idle → the warning; "Stay logged in" resets the clock
+  await page.clock.runFor(41_000);
+  await expect(page.locator('#idle-dialog')).toBeVisible();
+  await page.getByRole('button', { name: 'Stay logged in' }).click();
+  await expect(page.locator('#idle-dialog')).toBeHidden();
+  await page.clock.runFor(30_000);
+  await expect(page.locator('#panel')).toBeVisible();
+
+  // 60 s idle → back to the PIN screen, with a note
+  await page.clock.runFor(31_000);
+  await expect(page.locator('#pin-form')).toBeVisible();
+  await expect(page.locator('#panel')).toBeHidden();
+  await expect(page.locator('#logout-note')).toHaveText('You were logged out after 60 seconds without activity.');
+
+  // The button logs out at once
+  await page.fill('#pin', '1234');
+  await page.getByRole('button', { name: 'Open' }).click();
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page.locator('#pin-form')).toBeVisible();
+  await expect(page.locator('#logout-note')).toHaveText('You’re logged out.');
+});
+
 test('/admin: reset this phone clears the draft', async ({ page }) => {
   await start(page);
   await page.locator('#q-options input[value="2"]').check({ force: true });

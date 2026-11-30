@@ -18,6 +18,7 @@
 code { font-size: 0.9em; background: var(--paper); padding: 1px 6px; border-radius: 6px; }
 .hint a { color: var(--blue); word-break: break-all; }
 
+.pin__note { background: var(--paper); border-left: 4px solid var(--navy); border-radius: 6px; padding: 10px 14px; font-weight: 600; }
 .danger-zone { border: 2px solid var(--error); }
 .danger-zone h2 { color: var(--error); }
 .dialog h2 { font-size: 1.25rem; margin: 0 0 8px; overflow-wrap: anywhere; }

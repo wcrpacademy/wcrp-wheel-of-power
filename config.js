@@ -14,7 +14,8 @@ window.WHEEL_CONFIG = {
   livePollSeconds: 5,          // /live refresh
   newsletterSignup: true,      // "Join the newsletter" form on Intro and Result (needs the Apps Script + MailerLite key); false hides it
   allowRetake: false,          // true = "Change my answers" on the result screen (a resubmission replaces the row)
-  sheetUrl: "https://docs.google.com/spreadsheets/d/1OFCvSsqg_4bFruJvVgn3ik270Q1F64AIMZPK7nmHFDs/edit?gid=1421011819#gid=1421011819",                // /admin shortcut to the Google Sheet (the Sheet itself stays private)
+  adminIdleSeconds: 60,        // /admin logs out after this long with no tap, click, key or scroll (a warning shows 20 s before); 0 = never
+  sheetUrl:"https://docs.google.com/spreadsheets/d/1OFCvSsqg_4bFruJvVgn3ik270Q1F64AIMZPK7nmHFDs/edit?gid=1421011819#gid=1421011819",                // /admin shortcut to the Google Sheet (the Sheet itself stays private)
   publicUrl: "wheelpower.wcrp-academy.org" // shown on /live so latecomers can join
   // The organiser PIN is checked by the Apps Script (Script property ADMIN_PIN_HASH), never here.
 };

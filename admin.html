@@ -19,7 +19,10 @@
   <header class="topbar">
     <div class="topbar__inner">
       <span class="brand"><img class="brand__logo" src="img/academy-logo-light.png" alt="WCRP Academy" width="111" height="40"></span>
-      <p class="topbar__progress">Organiser</p>
+      <div class="topbar__end">
+        <p class="topbar__progress">Organiser</p>
+        <button type="button" class="btn btn--small" id="logout-btn" hidden>Log out</button>
+      </div>
     </div>
   </header>
 
@@ -27,6 +30,7 @@
     <!-- PIN -->
     <form class="card pin" id="pin-form" novalidate>
       <h1>Organiser page</h1>
+      <p class="pin__note" id="logout-note" role="status" hidden></p>
       <p>Enter the organiser PIN.</p>
       <label class="field">
         <span class="field__label">PIN</span>
@@ -34,7 +38,7 @@
       </label>
       <p class="field-error" id="pin-error" hidden></p>
       <button type="submit" class="btn btn--primary">Open</button>
-      <p class="hint">The Apps Script checks the PIN, and again for every download and deletion.</p>
+      <p class="hint">The Apps Script checks the PIN, and again for every download and deletion. <span id="idle-hint">This page logs out after <span id="idle-seconds">60</span> seconds without activity.</span></p>
     </form>
 
     <div id="panel" hidden>
@@ -122,6 +126,15 @@
     <div class="dialog__actions">
       <button type="button" class="btn btn--ghost" id="confirm-cancel">Cancel</button>
       <button type="button" class="btn btn--danger" id="confirm-ok">Yes</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog" id="idle-dialog" aria-labelledby="idle-title" aria-describedby="idle-text">
+    <h2 id="idle-title">Still there?</h2>
+    <p id="idle-text">For safety, this page logs out in <strong id="idle-left">20</strong> seconds.</p>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" id="idle-logout">Log out now</button>
+      <button type="button" class="btn btn--secondary" id="idle-stay">Stay logged in</button>
     </div>
   </dialog>
 
